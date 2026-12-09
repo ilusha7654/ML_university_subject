@@ -27,7 +27,6 @@
     const photo = document.querySelector('#photo');
     const button = form.querySelector('button');
     const result = document.querySelector('#result');
-    const percent = new Intl.NumberFormat('ru', { style: 'percent', maximumFractionDigits: 1 });
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -36,9 +35,7 @@
       try {
         const response = await fetch('/predict', { method: 'POST', body: photo.files[0] });
         const prediction = await response.json();
-        result.textContent = response.ok
-          ? `${prediction.label} (${percent.format(prediction.score)})`
-          : prediction.detail;
+        result.textContent = response.ok ? prediction.label : prediction.detail;
       } catch {
         result.textContent = 'Не удалось получить ответ сервиса.';
       } finally {
