@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Распознавание предметов</title>
+  <style>
+    body { margin: 3rem auto; padding: 0 1rem; max-width: 34rem; font: 1rem/1.5 system-ui, sans-serif; }
+    h1 { line-height: 1.15; }
+    label, input, button { display: block; margin-bottom: .75rem; }
+    input, button { font: inherit; max-width: 100%; }
+    button { padding: .4rem .8rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Распознавание предметов</h1>
+    <form>
+      <label for="photo">Фотография предмета (JPG или PNG, до 10 МБ)</label>
+      <input id="photo" type="file" accept="image/jpeg,image/png" required>
+      <button type="submit">Распознать</button>
+    </form>
+    <p id="result" role="status"></p>
+  </main>
+  <script>
+    const form = document.querySelector('form');
+    const photo = document.querySelector('#photo');
+    const button = form.querySelector('button');
+    const result = document.querySelector('#result');
+    const percent = new Intl.NumberFormat('ru', { style: 'percent', maximumFractionDigits: 1 });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      result.textContent = 'Распознаю…';
+      try {
+        const response = await fetch('/predict', { method: 'POST', body: photo.files[0] });
+        const prediction = await response.json();
+        result.textContent = response.ok
+          ? `${prediction.label} (${percent.format(prediction.score)})`
+          : prediction.detail;
+      } catch {
+        result.textContent = 'Не удалось получить ответ сервиса.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
